@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101827">
+<title>PC Market Tycoon</title>
+<style>
+:root{--bg:#0d1422;--panel:#172338;--panel2:#202f49;--text:#eef4ff;--muted:#a9b8d0;--accent:#69e0b1;--gold:#ffd36b;--red:#ff7c86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#172640);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 16px 12px;position:sticky;top:0;background:#101a2beF;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid #2a3a55}
+h1{font-size:21px;margin:0 0 10px}.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:#1d2b42;border:1px solid #344763;border-radius:12px;padding:8px 11px;font-size:13px}.stat b{color:var(--accent);font-size:15px}
+nav{display:flex;gap:7px;padding:12px 12px 0;overflow:auto}nav button{white-space:nowrap;border:1px solid #344763;background:#1a2940;color:var(--text);padding:10px 13px;border-radius:12px;font-weight:650}nav button.active{background:var(--accent);color:#082019;border-color:var(--accent)}
+main{padding:14px;max-width:760px;margin:auto}.panel{background:var(--panel);border:1px solid #2d405e;border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 10px 25px #0002}
+h2{font-size:18px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #2a3b56}.item:last-child{border:0}.emoji{font-size:27px;width:40px;text-align:center}.info{flex:1;min-width:0}.info b{display:block}.price{color:var(--gold);font-weight:750}.btn{border:0;border-radius:11px;background:var(--accent);color:#082019;font-weight:800;padding:10px 12px;cursor:pointer}.btn:disabled{opacity:.35}.btn.secondary{background:#30425f;color:white}.btn.danger{background:#ff8992;color:#2a080c}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.slot{background:#111c2e;border:1px dashed #516580;border-radius:13px;padding:12px;min-height:72px}.slot b{display:block;margin-bottom:4px}.slot small{color:var(--muted)}.notice{padding:10px 12px;background:#1c3b39;border:1px solid #2c6a5a;border-radius:12px;color:#c7ffeb;margin-bottom:12px}.listing{background:#111c2e;border:1px solid #30415e;border-radius:14px;padding:12px;margin:9px 0}.listing .row{margin-top:8px}.hidden{display:none}.bar{height:8px;background:#2b3c58;border-radius:9px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:var(--accent)}footer{text-align:center;color:#8fa1bc;font-size:12px;padding:20px}
+@media(min-width:600px){main{padding-top:20px}.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>🖥️ PC Market Tycoon</h1><div class="stats"><div class="stat">Баланс: <b id="money">50 000 ₽</b></div><div class="stat">День: <b id="day">1</b></div><div class="stat">Репутация: <b id="rep">⭐ 1</b></div></div></header>
+<nav>
+<button class="active" data-tab="shop">🛒 Магазин</button><button data-tab="build">🔧 Сборка ПК</button><button data-tab="avito">🟦 Авито</button><button data-tab="stats">📊 Статистика</button>
+</nav>
+<main>
+<section id="shop">
+<div class="panel"><h2>Магазин комплектующих</h2><p class="muted">Покупай детали, чтобы собрать компьютер и выгодно продать его на Авито.</p><div id="shoplist"></div></div>
+</section>
+<section id="build" class="hidden">
+<div class="panel"><h2>Твой верстак</h2><p class="muted">Для сборки нужны процессор, видеокарта, материнская плата, память, накопитель и корпус.</p><div class="slots" id="slots"></div><div class="row" style="margin-top:14px"><span id="buildvalue" class="price">Оценка сборки: 0 ₽</span><button class="btn" id="assemble">Собрать ПК</button></div></div>
+<div class="panel"><h2>Готовые компьютеры</h2><div id="pcs" class="muted">Пока нет готовых ПК.</div></div>
+</section>
+<section id="avito" class="hidden">
+<div class="panel"><h2>🟦 Авито — объявления</h2><p class="muted">Размещай собранные компьютеры. Покупатели могут торговаться, а хорошая репутация повышает шанс продажи.</p><div id="market"></div></div>
+</section>
+<section id="stats" class="hidden">
+<div class="panel"><h2>Твой бизнес</h2><div id="statsbody"></div><button class="btn secondary" id="nextday">Закончить день →</button></div>
+<div class="panel"><h2>Журнал событий</h2><div id="log" class="muted">Ты открыл свой магазин ПК с капиталом 50 000 ₽.</div></div>
+</section>
+</main><footer>PC Market Tycoon · Учебный игровой прототип · Прогресс хранится на этом устройстве</footer>
+<script>
+const parts=[
+{id:'cpu',name:'Процессор Ryzen 5 5600',type:'Процессор',icon:'🧠',price:8500,power:25},
+{id:'gpu',name:'Видеокарта RTX 3060',type:'Видеокарта',icon:'🎮',price:19000,power:55},
+{id:'mb',name:'Материнская плата B550',type:'Материнская плата',icon:'🧩',price:6500,power:12},
+{id:'ram',name:'ОЗУ 16 ГБ DDR4',type:'Оперативная память',icon:'💾',price:4200,power:8},
+{id:'ssd',name:'SSD 1 ТБ',type:'Накопитель',icon:'📀',price:3900,power:10},
+{id:'case',name:'Корпус с вентиляторами',type:'Корпус',icon:'🖥️',price:4800,power:5},
+{id:'psu',name:'Блок питания 650W',type:'Блок питания',icon:'🔌',price:4400,power:8}
+];
+const required=['cpu','gpu','mb','ram','ssd','case','psu'];
+let state={money:50000,day:1,rep:1,inventory:[],pcs:[],listings:[],sold:0,spent:0,earned:0,log:['Ты открыл свой магазин ПК с капиталом 50 000 ₽.']};
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+function save(){localStorage.setItem('pcTycoonSave',JSON.stringify(state))}
+function log(s){state.log.unshift('День '+state.day+': '+s);state.log=state.log.slice(0,12);save();render()}
+function part(id){return parts.find(p=>p.id===id)}
+function render(){
+$('money').textContent=fmt(state.money);$('day').textContent=state.day;$('rep').textContent='⭐ '+state.rep;
+$('shoplist').innerHTML=parts.map(p=>`<div class="item"><div class="emoji">${p.icon}</div><div class="info"><b>${p.name}</b><span class="muted">${p.type} · +${p.power} к мощности</span></div><div><div class="price">${fmt(p.price)}</div><button class="btn" onclick="buy('${p.id}')">Купить</button></div></div>`).join('');
+$('slots').innerHTML=required.map(id=>{let p=part(id),count=state.inventory.filter(x=>x===id).length;return `<div class="slot"><b>${p.icon} ${p.type}</b><small>На складе: ${count}</small><div class="muted">${count?'Готово к сборке':'Купи в магазине'}</div></div>`}).join('');
+let can=required.every(id=>state.inventory.includes(id));$('assemble').disabled=!can;
+let val=required.reduce((s,id)=>s+part(id).price,0);
+$('buildvalue').textContent='Себестоимость: '+fmt(val)+' · Ориентир продажи: '+fmt(val*1.22);
+$('pcs').innerHTML=state.pcs.length?state.pcs.map(pc=>`<div class="listing"><b>${pc.name}</b><div class="muted">Себестоимость ${fmt(pc.cost)} · Мощность ${pc.power}</div><div class="row"><span class="price">Оценка ${fmt(pc.suggested)}</span><button class="btn" onclick="postPc(${pc.id})">Выставить на Авито</button></div></div>`).join(''):'Пока нет готовых ПК.';
+$('market').innerHTML=state.listings.length?state.listings.map(l=>`<div class="listing"><b>🟦 ${l.name}</b><div class="muted">Объявление №${l.id} · Просмотры: ${l.views} · ${l.status}</div><div class="row"><span class="price">${fmt(l.ask)}</span><button class="btn" onclick="sell(${l.id})">Ждать покупателя</button></div></div>`).join(''):'Пока нет объявлений. Собери компьютер и выстави его на продажу.';
+$('statsbody').innerHTML=`<div class="row"><span>Продано компьютеров</span><b>${state.sold}</b></div><div class="row"><span>Потрачено на детали</span><b>${fmt(state.spent)}</b></div><div class="row"><span>Выручка</span><b>${fmt(state.earned)}</b></div><div class="row"><span>Компьютеров на складе</span><b>${state.pcs.length}</b></div><div class="bar"><span style="width:${Math.min(100,state.rep*10)}%"></span></div>`;
+$('log').innerHTML=state.log.map(x=>'• '+x).join('<br>');
+save();
+}
+function buy(id){let p=part(id);if(state.money<p.price){alert('Не хватает денег!');return}state.money-=p.price;state.spent+=p.price;state.inventory.push(id);log('Куплено: '+p.name)}
+$('assemble').onclick=()=>{if(!required.every(id=>state.inventory.includes(id)))return;let cost=0,power=0;required.forEach(id=>{let i=state.inventory.indexOf(id);state.inventory.splice(i,1);cost+=part(id).price;power+=part(id).power});let pc={id:Date.now(),name:'Игровой ПК · '+power+' баллов мощности',cost,power,suggested:Math.round(cost*(1.15+power/250))};state.pcs.push(pc);log('Собран компьютер: '+pc.name)};
+function postPc(id){let i=state.pcs.findIndex(p=>p.id===id);if(i<0)return;let pc=state.pcs.splice(i,1)[0];state.listings.push({...pc,id:Date.now(),ask:pc.suggested,views:0,status:'Активно'});log('Опубликовано объявление на Авито: '+pc.name)}
+function sell(id){let l=state.listings.find(x=>x.id===id);if(!l)return;l.views+=Math.floor(8+Math.random()*30);let chance=Math.min(.92,.28+state.rep*.08+l.views/150);if(Math.random()<chance){let amount=Math.round(l.ask*(.9+Math.random()*.2));state.money+=amount;state.earned+=amount;state.sold++;state.rep=Math.min(10,state.rep+1);state.listings=state.listings.filter(x=>x.id!==id);log('Продажа состоялась за '+fmt(amount)+'! Репутация выросла.')}else{l.status='Покупатель пока не найден';log('Покупатель посмотрел объявление, но пока не купил. Попробуй ещё раз позже.')}}
+$('nextday').onclick=()=>{state.day++;state.listings.forEach(l=>{l.views+=Math.floor(Math.random()*18)});log('Наступил новый день. Объявления получили новые просмотры.')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['shop','build','avito','stats'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab));render()});
+try{let old=localStorage.getItem('pcTycoonSave');if(old)state={...state,...JSON.parse(old)}}catch(e){}render();
+</script></body></html>
